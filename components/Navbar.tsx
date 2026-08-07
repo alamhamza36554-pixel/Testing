@@ -38,7 +38,7 @@ export default function Navbar() {
         );
         gsap.fromTo(
           ".menu-link",
-          { y: 60, opacity: 0 },
+          { y: 80, opacity: 0 },
           {
             y: 0,
             opacity: 1,
@@ -63,65 +63,56 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 md:top-9 ${
-          scrolled
-            ? "border-b hairline bg-ink/70 backdrop-blur-xl"
+        className={`fixed inset-x-0 top-0 z-[70] transition-all duration-500 md:top-9 ${
+          scrolled && !open
+            ? "border-b hairline bg-ink/60 backdrop-blur-xl"
             : "border-b border-transparent bg-transparent"
         }`}
       >
         <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
-          <Link href="/" className="display text-lg tracking-tight">
-            ONELEG<span className="text-accent">.</span>
+          <Link
+            href="/"
+            className="display relative z-[60] text-2xl font-bold lowercase tracking-tight text-white"
+          >
+            ol<span className="text-ember">.</span>
           </Link>
 
-          <ul className="hidden items-center gap-8 lg:flex">
-            {LINKS.map((l) => (
-              <li key={l.label}>
-                <Link
-                  href={l.href}
-                  className="text-sm text-white/70 transition-colors duration-300 hover:text-white"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-4">
-            <Link href="#cta" className="btn btn-primary hidden !py-2.5 lg:inline-flex">
-              Work with us
-            </Link>
-            <button
-              onClick={() => setOpen(!open)}
-              className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
-              aria-label="Toggle menu"
-              aria-expanded={open}
-            >
-              <span
-                className={`h-px w-6 bg-white transition-transform duration-300 ${open ? "translate-y-[3.5px] rotate-45" : ""}`}
-              />
-              <span
-                className={`h-px w-6 bg-white transition-transform duration-300 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`}
-              />
-            </button>
-          </div>
+          <button
+            onClick={() => setOpen(!open)}
+            className="relative z-[60] flex items-center gap-3 py-2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-white"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+          >
+            <span className="flex items-center gap-1">
+              {[0, 1, 2, 3].map((i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                    open ? "bg-ember" : "bg-white/70"
+                  }`}
+                  style={{ transitionDelay: `${i * 40}ms` }}
+                />
+              ))}
+            </span>
+            {open ? "Close" : "Menu"}
+          </button>
         </nav>
       </header>
 
       {open && (
         <div
           ref={overlay}
-          className="fixed inset-0 z-[45] flex flex-col justify-between bg-ink pb-10 pt-28 lg:hidden"
+          className="fixed inset-0 z-[55] flex flex-col justify-between bg-[#04050f] pb-10 pt-28"
         >
-          <ul className="flex flex-col gap-2 px-6">
+          <ul className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-5 md:px-10">
             {LINKS.map((l, i) => (
               <li key={l.label} className="overflow-hidden">
                 <Link
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="menu-link display block py-1 text-4xl uppercase"
+                  className="menu-link display group flex items-baseline gap-4 py-1 text-5xl uppercase text-white transition-colors hover:text-ember md:text-7xl"
                 >
-                  <span className="mr-3 text-sm text-accent">
+                  <span className="font-mono text-xs text-ember">
                     0{i + 1}
                   </span>
                   {l.label}
@@ -129,7 +120,7 @@ export default function Navbar() {
               </li>
             ))}
           </ul>
-          <div className="menu-foot flex items-center justify-between border-t hairline px-6 pt-6 text-sm text-muted">
+          <div className="menu-foot mx-auto flex w-full max-w-[1440px] items-center justify-between border-t hairline px-5 pt-6 font-mono text-xs uppercase tracking-[0.14em] text-muted md:px-10">
             <a href="mailto:hello@oneleg.example" className="hover:text-white">
               hello@oneleg.example
             </a>

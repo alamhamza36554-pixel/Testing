@@ -3,9 +3,9 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { gsap, useGSAP } from "@/lib/gsap";
+import Globe from "@/components/Globe";
 
-const LINE_1 = ["Every", "leg", "of"];
-const LINE_2 = ["the", "journey"];
+const LINES = [["Every"], ["leg", "of", "the"], ["journey"]];
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -23,37 +23,42 @@ export default function Hero() {
       const eyebrow = q(".hero-eyebrow");
       const sub = q(".hero-sub");
       const cta = q(".hero-cta");
-      const star = q(".hero-star");
+      const globe = q(".hero-globe");
 
       let played = false;
       const play = () => {
         if (played) return;
         played = true;
         if (reduced) {
-          gsap.set([...words, ...eyebrow, ...sub, ...cta], {
+          gsap.set([...words, ...eyebrow, ...sub, ...cta, ...globe], {
             y: 0,
             opacity: 1,
           });
           return;
         }
         const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-        tl.fromTo(eyebrow, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 })
+        tl.fromTo(
+          globe,
+          { opacity: 0, scale: 1.06 },
+          { opacity: 1, scale: 1, duration: 1.8, ease: "power2.out" },
+          0
+        )
+          .fromTo(
+            eyebrow,
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.8 },
+            0.2
+          )
           .fromTo(
             words,
             { yPercent: 110 },
             { yPercent: 0, duration: 1.2, stagger: 0.09 },
-            0.1
+            0.3
           )
           .fromTo(
             [...sub, ...cta],
             { y: 30, opacity: 0 },
             { y: 0, opacity: 1, duration: 1, stagger: 0.12 },
-            0.7
-          )
-          .fromTo(
-            star,
-            { scale: 0, rotate: -90 },
-            { scale: 1, rotate: 0, duration: 1.2, ease: "back.out(1.6)" },
             0.9
           );
       };
@@ -76,19 +81,9 @@ export default function Hero() {
       }
 
       if (!reduced) {
-        // subtle parallax on background glow layers
-        gsap.to(".hero-glow-1", {
-          yPercent: 30,
-          ease: "none",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-        gsap.to(".hero-glow-2", {
-          yPercent: -25,
+        // slight parallax: globe recedes as you scroll
+        gsap.to(".hero-globe", {
+          yPercent: 12,
           ease: "none",
           scrollTrigger: {
             trigger: root.current,
@@ -111,38 +106,47 @@ export default function Hero() {
   return (
     <section
       ref={root}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pt-28 md:px-10"
+      className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden"
+      style={{
+        background:
+          "linear-gradient(180deg, #04050f 0%, #060920 26%, #101d7a 55%, #2437c4 74%, #6d7ce8 90%, #dde1f8 100%)",
+      }}
     >
-      {/* background glows */}
-      <div className="hero-glow-1 glow glow-blue left-[-15%] top-[5%] h-[60vh] w-[60vh]" />
-      <div className="hero-glow-2 glow glow-white right-[-10%] top-[30%] h-[55vh] w-[55vh]" />
-      <div className="hero-glow-1 glow glow-blue bottom-[-20%] left-[35%] h-[50vh] w-[70vh] opacity-60" />
+      {/* globe — upper right on desktop, upper area on mobile */}
+      <div
+        className="hero-globe absolute inset-x-0 top-0 h-[68vh] opacity-0 md:left-auto md:right-[-14vw] md:top-[-8vh] md:h-[108vh] md:w-[84vw]"
+        style={{
+          maskImage:
+            "linear-gradient(180deg, #000 0%, #000 70%, transparent 98%)",
+          WebkitMaskImage:
+            "linear-gradient(180deg, #000 0%, #000 70%, transparent 98%)",
+        }}
+      >
+        <Globe className="h-full w-full" />
+      </div>
 
-      <div className="relative mx-auto w-full max-w-[1440px]">
-        <p className="hero-eyebrow eyebrow mb-6 opacity-0">One operator</p>
+      <div className="relative mx-auto w-full max-w-[1440px] px-5 pb-16 pt-[62vh] md:px-10 md:pb-20 md:pt-40">
+        <p className="hero-eyebrow mb-5 font-mono text-xs font-bold uppercase tracking-[0.26em] text-white opacity-0">
+          One operator
+        </p>
 
-        <h1 className="display text-[13.5vw] uppercase leading-[0.95] md:text-[9.5vw]">
-          <span className="block overflow-hidden pb-[0.08em]">
-            {LINE_1.map((w) => (
-              <span key={w} className="hero-word inline-block will-change-transform">
-                {w}&nbsp;
-              </span>
-            ))}
-          </span>
-          <span className="block overflow-hidden pb-[0.08em]">
-            {LINE_2.map((w) => (
-              <span key={w} className="hero-word inline-block will-change-transform">
-                {w}&nbsp;
-              </span>
-            ))}
-            <span className="hero-star ml-2 inline-block align-top text-[0.35em] text-accent">
-              ✦
+        <h1 className="display text-[15vw] uppercase leading-[0.95] text-white md:text-[8.2vw]">
+          {LINES.map((line, li) => (
+            <span key={li} className="block overflow-hidden pb-[0.06em]">
+              {line.map((w) => (
+                <span
+                  key={w}
+                  className="hero-word inline-block will-change-transform"
+                >
+                  {w}&nbsp;
+                </span>
+              ))}
             </span>
-          </span>
+          ))}
         </h1>
 
-        <div className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between">
-          <p className="hero-sub max-w-md text-base leading-relaxed text-muted opacity-0 md:text-lg">
+        <div className="mt-8 flex flex-col gap-8 md:mt-12 md:flex-row md:items-end md:justify-between">
+          <p className="hero-sub max-w-md text-base leading-relaxed text-white/85 opacity-0 md:text-lg">
             Freight forwarding, land transport and customs brokerage — unified
             under one accountable team, from first pickup to final delivery.
           </p>
@@ -150,14 +154,15 @@ export default function Hero() {
             <Link href="#cta" className="btn btn-primary">
               Talk with us
             </Link>
-            <Link href="#services" className="btn btn-secondary">
+            <Link
+              href="#services"
+              className="btn text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.5)] hover:bg-white hover:text-black"
+            >
               Our services
             </Link>
           </div>
         </div>
       </div>
-
-      <div className="absolute bottom-0 left-0 right-0 border-t hairline" />
     </section>
   );
 }
