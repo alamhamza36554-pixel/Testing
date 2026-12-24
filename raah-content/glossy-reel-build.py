@@ -2,7 +2,7 @@ import subprocess
 R='/home/user/Testing/raah-content'; O='/tmp/claude-0/s/200256149982/scratchpad/edit'; SI='/tmp/claude-0/s/200256149982/scratchpad/site'
 REF='/tmp/claude-0/s/200256149982/scratchpad/reel3/r.mp4'
 V={'cut':f'{R}/glossy-clip1-cut.mp4','st':f'{R}/glossy-clip2-stitch.mp4'}
-I={'logo':f'{SI}/logo-card.png','bd':f'{SI}/glossy-model-detail.png','rd':f'{SI}/glossy-brown-model-detail.png','bt':f'{SI}/glossy-model-torso.png'}
+I={'logo':f'{SI}/logo-card.png','bd':f'{SI}/glossy-model-full.png','rd':f'{SI}/glossy-brown-model-full.png','bt':f'{SI}/glossy-zip-close.png'}
 # (start,end,src,src_start,crop(w,h,x,y) on 720x1280 or None,push)
 S=[(0.00,1.03,'cut',0.30,None,0.04),
    (1.03,1.90,'logo',0,None,0),
@@ -35,5 +35,5 @@ for i,(a,b,src,st,cr,z) in enumerate(S):
 open(f'{O}/glist.txt','w').write(''.join(f"file '{s}'\n" for s in segs))
 subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i',f'{O}/glist.txt','-i',REF,
  '-filter_complex','[0:v]noise=alls=2:allf=t[v]','-map','[v]','-map','1:a',
- '-c:v','libx264','-crf','18','-maxrate','14M','-bufsize','28M','-preset','slow','-profile:v','high','-level','4.1','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',f'{R}/RAAH_glossy_leather_making_of.mp4'],check=True)
+ '-c:v','libx264','-crf','18','-maxrate','14M','-bufsize','28M','-preset','slow','-profile:v','high','-level','4.1','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',f'{R}/RAAH_glossy_leather_making_of_v2.mp4'],check=True)
 print('ok')
