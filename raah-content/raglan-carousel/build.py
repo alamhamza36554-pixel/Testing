@@ -24,9 +24,27 @@ def s2():
     m=cv2.imread('/home/user/Testing/raah-content/raglan-carousel/slide2-photo.png'); z=np.zeros(m.shape[:2],np.uint8); f0=m.astype(np.float32); gr=(f0[...,1]>f0[...,2]+6)&(f0[...,1]>f0[...,0]+6); z[560:680,740:880]=(gr[560:680,740:880]*255).astype(np.uint8); z=cv2.dilate(z,np.ones((9,9),np.uint8)); m=cv2.inpaint(m,z,7,cv2.INPAINT_TELEA).astype(np.float32)
     lu=m.mean(2); b=np.clip((m[...,0]-m[...,2]-6)/22,0,1)*np.clip((190-lu)/40,0,1); b[230:570,620:1060]=0; b=cv2.GaussianBlur(b,(0,0),1.2)[...,None]; m=m*(1-b)+(lu[...,None]*1.10*np.float32([1.205,.965,.80])+3)*b
     o=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA); i=tone(np.clip(o*1.01,0,255),1); logo(ImageDraw.Draw(i),(248,248,248)); return i
-def s3():
-    q=cv2.imread(B+'front.png').astype(np.float32)*1.05; i=tone(np.clip(place(q,2.0,-12,(430,360),(500,600)),0,255),0); d=ImageDraw.Draw(i); d.line([(0,1230),(W,1230)],INK,3); d.line([(350,1230),(350,H)],INK,3); tx(d,'//DETAIL',F('Inter-Bold',38),(92,1262),INK,-1); tx(d,'RAAH',F('Inter-Bold',50),(700,H-104),INK,11,'m'); return i
-def s4(): i=tone(place(Sf,.92,0,(600,750),(540,690)),0); logo(ImageDraw.Draw(i),INK); return i
+def photo2():
+    m=cv2.imread('/home/user/Testing/raah-content/raglan-carousel/slide2-photo.png'); z=np.zeros(m.shape[:2],np.uint8); f0=m.astype(np.float32); gr=(f0[...,1]>f0[...,2]+6)&(f0[...,1]>f0[...,0]+6); z[560:680,740:880]=(gr[560:680,740:880]*255).astype(np.uint8); z=cv2.dilate(z,np.ones((9,9),np.uint8)); m=cv2.inpaint(m,z,7,cv2.INPAINT_TELEA).astype(np.float32)
+    lu=m.mean(2); b=np.clip((m[...,0]-m[...,2]-6)/22,0,1)*np.clip((190-lu)/40,0,1); b[230:570,620:1060]=0; b=cv2.GaussianBlur(b,(0,0),1.2)[...,None]; m=m*(1-b)+(lu[...,None]*1.10*np.float32([1.205,.965,.80])+3)*b
+    return np.clip(m*1.01,0,255)
+def fgmask(c,s=3.2,l=214):
+    lu=c.mean(2); rb=cv2.GaussianBlur(c[...,2]-c[...,0],(0,0),2.4); p=((lu>l)&(rb<s)).astype(np.uint8); n,L,S,_=cv2.connectedComponentsWithStats(p); k=np.zeros_like(p); e=set(np.unique(np.r_[L[0],L[:,0],L[:,-1]]))
+    for q in range(1,n):
+        if q in e and S[q,4]>300 or (S[q,4]>2500 and lu[L==q].mean()>238): k[L==q]=1
+    return cv2.GaussianBlur(cv2.erode(1-k,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),1.1)[...,None]
+def s3():       # tight campaign crop: glasses, jaw, raglan seam
+    m=photo2(); x0,y0,w=600,250,1010; q=cv2.resize(m[y0:y0+w*4//3,x0:x0+w],(W,H),interpolation=cv2.INTER_CUBIC); q=np.clip(q+.55*(q-cv2.GaussianBlur(q,(0,0),1.8)),0,255); fg=cv2.resize(fgmask(m)[y0:y0+w*4//3,x0:x0+w],(W,H))[...,None]
+    i=tone(q,0); L=i.copy(); d=ImageDraw.Draw(L)
+    for XX in (118,800): d.line([(XX,0),(XX,H)],INK,3)
+    d.line([(0,250),(W,250)],INK,3); a=np.asarray(i).astype(np.float32); b=np.asarray(L).astype(np.float32); i=Image.fromarray((a*fg+b*(1-fg)).astype(np.uint8)); d=ImageDraw.Draw(i)
+    tx(d,'//DETAIL',F('Inter-Bold',38),(1036,196),INK,-1,'r'); tx(d,'RAGLAN',F('InterDisplay-Medium',46),(152,H-222),INK,-1); tx(d,'SEAM',F('Inter-BoldItalic',46),(152,H-172),INK,-1.5); tx(d,'RAAH',F('Inter-Bold',56),(540,H-114),INK,12,'m') if 0 else tx(d,'RAAH',F('Inter-Bold',50),(152,H-104),INK,11); return i
+def s4():       # colour block closer: giant wordmark behind the figure
+    c=cv2.imread('cover-fixed.png').astype(np.float32); fg=fgmask(c); c=c[:,::-1]; fg=fg[:,::-1]; y,x=np.mgrid[0:H,0:W].astype(np.float32); sc=W/1500; ox,oy=-250,20
+    M=np.float32([[sc,0,ox],[0,sc,oy]]); A=cv2.warpAffine(fg,M,(W,H),flags=cv2.INTER_AREA)[...,None]; q=cv2.warpAffine(c,M,(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
+    bg=np.float32([176,158,140])[None,None]*(1.10-.24*np.hypot((x-430)/900,(y-480)/1200))[...,None]; P2=Image.fromarray(np.clip(bg,0,255).astype(np.uint8)[...,::-1]); d=ImageDraw.Draw(P2); f=F('Inter-Black',356); w=sum(f.getlength(t) for t in 'RAAH')-3*14; tx(d,'RAAH',f,((W-w)/2-2,26),(243,240,232),-14)
+    b=np.asarray(P2)[...,::-1].astype(np.float32); sh=cv2.GaussianBlur(cv2.warpAffine(A[...,0],np.float32([[1,0,26],[0,1,34]]),(W,H)),(0,0),34)[...,None]; b=b*(1-.34*sh); o=b*(1-A)+np.clip(q,0,255)*A; i=tone(o,0); d=ImageDraw.Draw(i)
+    tx(d,'STONE',F('InterDisplay-Medium',44),(52,H-206),(248,248,246),-1); tx(d,'RAGLAN',F('Inter-BoldItalic',44),(52,H-156),(248,248,246),-1); tx(d,'//WINTER26',F('Inter-Bold',34),(52,H-92),(248,248,246),-1); return i
 I=[s1(),s2(),s3(),s4()]
 for k,i in enumerate(I,1): i.save(f'{OUT}RAAH_raglan_{k}.png')
 z=Image.new('RGB',(4*520,694),'#888')
