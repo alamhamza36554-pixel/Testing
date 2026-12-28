@@ -20,7 +20,10 @@ def s1():
     tx(d,'COLOUR:',F('Inter-SemiBold',36),(60,72),INK,-1); tx(d,'STONE',F('Inter-Bold',70),(57,110),NAVY,-3)
     ln=np.asarray(L)[...,::-1].astype(np.float32); inkm=np.clip((235-ln.mean(2))/210,0,1)[...,None]*(1-fg); b=np.clip(c*1.012,0,255); b=b*(1-inkm)+ln*inkm; i=Image.fromarray(np.clip(b,0,255).astype(np.uint8)[...,::-1]); d=ImageDraw.Draw(i)
     tx(d,'//WINTER26',F('Inter-Bold',38),(1036,1026),INK,-1,'r'); tx(d,'RAAH',F('Inter-Bold',56),(940,H-114),INK,12,'m'); tx(d,'RAGLAN',F('InterDisplay-Medium',46),(60,H-152),(250,250,250),-1); tx(d,'SWEATSHIRT',F('Inter-BoldItalic',46),(60,H-102),(250,250,250),-1.5); return i
-def s2(): i=tone(place(S,1.18,0,(600,700),(540,690)),1); logo(ImageDraw.Draw(i),(248,248,248)); return i
+def s2():
+    m=cv2.imread('/home/user/Testing/raah-content/raglan-carousel/slide2-photo.png'); z=np.zeros(m.shape[:2],np.uint8); f0=m.astype(np.float32); gr=(f0[...,1]>f0[...,2]+6)&(f0[...,1]>f0[...,0]+6); z[560:680,740:880]=(gr[560:680,740:880]*255).astype(np.uint8); z=cv2.dilate(z,np.ones((9,9),np.uint8)); m=cv2.inpaint(m,z,7,cv2.INPAINT_TELEA).astype(np.float32)
+    lu=m.mean(2); b=np.clip((m[...,0]-m[...,2]-6)/22,0,1)*np.clip((190-lu)/40,0,1); b[230:570,620:1060]=0; b=cv2.GaussianBlur(b,(0,0),1.2)[...,None]; m=m*(1-b)+(lu[...,None]*1.10*np.float32([1.205,.965,.80])+3)*b
+    o=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA); i=tone(np.clip(o*1.01,0,255),1); logo(ImageDraw.Draw(i),(248,248,248)); return i
 def s3():
     q=cv2.imread(B+'front.png').astype(np.float32)*1.05; i=tone(np.clip(place(q,2.0,-12,(430,360),(500,600)),0,255),0); d=ImageDraw.Draw(i); d.line([(0,1230),(W,1230)],INK,3); d.line([(350,1230),(350,H)],INK,3); tx(d,'//DETAIL',F('Inter-Bold',38),(92,1262),INK,-1); tx(d,'RAAH',F('Inter-Bold',50),(700,H-104),INK,11,'m'); return i
 def s4(): i=tone(place(Sf,.92,0,(600,750),(540,690)),0); logo(ImageDraw.Draw(i),INK); return i
