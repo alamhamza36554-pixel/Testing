@@ -33,12 +33,23 @@ def fgmask(c,s=3.2,l=214):
     for q in range(1,n):
         if q in e and S[q,4]>300 or (S[q,4]>2500 and lu[L==q].mean()>238): k[L==q]=1
     return cv2.GaussianBlur(cv2.erode(1-k,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),1.1)[...,None]
-def s3():       # tight campaign crop: glasses, jaw, raglan seam
-    m=photo2(); x0,y0,w=600,250,1010; q=cv2.resize(m[y0:y0+w*4//3,x0:x0+w],(W,H),interpolation=cv2.INTER_CUBIC); q=np.clip(q+.55*(q-cv2.GaussianBlur(q,(0,0),1.8)),0,255); fg=cv2.resize(fgmask(m)[y0:y0+w*4//3,x0:x0+w],(W,H))[...,None]
-    i=tone(q,0); L=i.copy(); d=ImageDraw.Draw(L)
-    for XX in (118,800): d.line([(XX,0),(XX,H)],INK,3)
-    d.line([(0,250),(W,250)],INK,3); a=np.asarray(i).astype(np.float32); b=np.asarray(L).astype(np.float32); i=Image.fromarray((a*fg+b*(1-fg)).astype(np.uint8)); d=ImageDraw.Draw(i)
-    tx(d,'//DETAIL',F('Inter-Bold',38),(1036,196),INK,-1,'r'); tx(d,'RAGLAN',F('InterDisplay-Medium',46),(152,H-222),INK,-1); tx(d,'SEAM',F('Inter-BoldItalic',46),(152,H-172),INK,-1.5); tx(d,'RAAH',F('Inter-Bold',56),(540,H-114),INK,12,'m') if 0 else tx(d,'RAAH',F('Inter-Bold',50),(152,H-104),INK,11); return i
+def s3():
+    big=cv2.imread('/home/user/Testing/raah-content/raglan-carousel/slide3-photo.png'); f=big.astype(np.float32); lu=f.mean(2); b=np.clip((f[...,0]-f[...,2]-6)/22,0,1)*np.clip((190-lu)/40,0,1); b[540:730,820:1160]=0; b=cv2.GaussianBlur(b,(0,0),1.2)[...,None]; f=f*(1-b)+(lu[...,None]*1.08*np.float32([1.205,.965,.80])+3)*b
+    c=cv2.resize(f,(W,H),interpolation=cv2.INTER_AREA); c=np.clip(c+.35*(c-cv2.GaussianBlur(c,(0,0),1.6)),0,255); u8=np.clip(c,0,255).astype(np.uint8)
+    pol=lambda P:cv2.fillPoly(np.zeros((H,W),np.uint8),[np.int32(np.array(P)*16)],1,cv2.LINE_8,4)
+    shoe=pol([(250,1188),(334,1186),(356,1206),(359,1288),(334,1306),(302,1322),(288,1360),(242,1382),(190,1380),(172,1364),(175,1336),(205,1300),(233,1262),(243,1222)])|pol([(712,1212),(733,1190),(786,1190),(806,1213),(813,1250),(832,1290),(864,1325),(884,1360),(882,1390),(832,1398),(787,1392),(764,1360),(751,1336),(724,1318),(698,1292),(698,1250)])
+    cube=pol([(389,850),(664,850),(664,1122),(389,1119)]); body=pol([(470,372),(640,372),(700,560),(684,640),(676,712),(384,712),(384,660),(400,560)])
+    L=c.mean(2); rb=cv2.GaussianBlur(c[...,2]-c[...,0],(0,0),1.6); ch=c.max(2)-c.min(2); p=((L>196)&(ch<20)&(shoe==0)&(cube==0)&(body==0)).astype(np.uint8); n,LL,S,_=cv2.connectedComponentsWithStats(p); bgm=np.zeros_like(p)
+    for q in range(1,n):
+        if S[q,4]>60: bgm[LL==q]=1
+    keep=cv2.GaussianBlur((shoe|cube).astype(np.float32),(0,0),1.0); bn=cv2.GaussianBlur(body.astype(np.float32),(0,0),1.0)
+    w=cv2.GaussianBlur(cv2.dilate(bgm,np.ones((7,7),np.uint8)).astype(np.float32),(0,0),1.0); w=(np.clip(w,0,1)*(1-keep)*(1-bn))[...,None]
+    c=c*(1-.05*keep[...,None])
+    gs=np.zeros((H,W),np.float32); cv2.ellipse(gs,(262,1378),(112,16),-6,0,360,1,-1); cv2.ellipse(gs,(828,1394),(112,16),8,0,360,1,-1); cv2.ellipse(gs,(527,1124),(168,13),0,0,360,.8,-1); gs=cv2.GaussianBlur(gs,(0,0),13)[...,None]*(1-keep[...,None])
+    y,x=np.mgrid[0:H,0:W].astype(np.float32); wall=np.float32([176,197,211])*(1.06-.20*np.hypot((x-540)/900,(y-560)/1200))[...,None]
+    P=Image.new('L',(W,H),0); d=ImageDraw.Draw(P); ft=F('Inter-Black',300); tw=sum(ft.getlength(t) for t in 'STONE')-4*13; tx(d,'STONE',ft,((W-tw)/2-2,28),255,-13); T=np.asarray(P).astype(np.float32)[...,None]/255
+    paint=wall*(1-T)+np.float32([92,70,54])*T; o=c*(1-w)+paint*np.clip(c/250.,0,1.02)*(1-.42*gs)*w; i=tone(o,0); d=ImageDraw.Draw(i)
+    tx(d,'//03',F('Inter-Bold',34),(52,H-92),INK,-1) if 0 else None; tx(d,'RAAH',F('Inter-Bold',50),(540,H-96),INK,11,'m'); return i
 def s4():       # colour block closer: giant wordmark behind the figure
     c=cv2.imread('cover-fixed.png').astype(np.float32); fg=fgmask(c); c=c[:,::-1]; fg=fg[:,::-1]; y,x=np.mgrid[0:H,0:W].astype(np.float32); sc=W/1500; ox,oy=-250,20
     M=np.float32([[sc,0,ox],[0,sc,oy]]); A=cv2.warpAffine(fg,M,(W,H),flags=cv2.INTER_AREA)[...,None]; q=cv2.warpAffine(c,M,(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
