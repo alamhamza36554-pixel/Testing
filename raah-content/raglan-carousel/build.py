@@ -17,13 +17,18 @@ def s1():
     L=Image.fromarray(np.asarray(tone(np.full((H,W,3),250,np.float32),0))); d=ImageDraw.Draw(L)
     for XX in (352,800): d.line([(XX,0),(XX,H)],INK,3)
     for YY in (438,1004): d.line([(0,YY),(W,YY)],INK,3)
-    tx(d,'COLOUR:',F('Inter-SemiBold',36),(60,72),INK,-1); tx(d,'STONE',F('Inter-Bold',70),(57,110),NAVY,-3)
+    tx(d,'COLOUR:',F('Inter-SemiBold',36),(60,72),INK,-1); tx(d,'STONE',F('Inter-Bold',70),(57,110),INK,-3)
     ln=np.asarray(L)[...,::-1].astype(np.float32); inkm=np.clip((235-ln.mean(2))/210,0,1)[...,None]*(1-fg); b=np.clip(c*1.012,0,255); b=b*(1-inkm)+ln*inkm; i=Image.fromarray(np.clip(b,0,255).astype(np.uint8)[...,::-1]); d=ImageDraw.Draw(i)
-    tx(d,'//WINTER26',F('Inter-Bold',38),(1036,1026),INK,-1,'r'); tx(d,'RAAH',F('Inter-Bold',56),(940,H-114),INK,12,'m'); tx(d,'RAGLAN',F('InterDisplay-Medium',46),(60,H-152),(250,250,250),-1); tx(d,'SWEATSHIRT',F('Inter-BoldItalic',46),(60,H-102),(250,250,250),-1.5); return i
+    tx(d,'//WINTER26',F('Inter-Bold',38),(1036,1026),INK,-1,'r'); tx(d,'RAAH',F('Inter-Bold',56),(940,H-114),INK,12,'m'); tx(d,'RAGLAN',F('InterDisplay-Medium',46),(60,H-152),(250,250,250),-1); tx(d,'SWEATSHIRT',F('Inter-BoldItalic',46),(60,H-102),(250,250,250),-1.5); r=np.asarray(i).astype(np.float32).copy(); z=r[112:192,50:300]; k=np.clip((250-z.mean(2,keepdims=True))/230,0,1); r[112:192,50:300]=z*(1-k)+np.float32([122,139,158])*k; i=Image.fromarray(np.clip(r,0,255).astype(np.uint8)); return i
+def grid(i,fg,xs,ys):
+    L=i.copy(); d=ImageDraw.Draw(L)
+    for X in xs: d.line([(X,0),(X,H)],INK,3)
+    for Y in ys: d.line([(0,Y),(W,Y)],INK,3)
+    A=np.asarray(i).astype(np.float32); B2=np.asarray(L).astype(np.float32); return Image.fromarray((A*fg+B2*(1-fg)).astype(np.uint8))
+def white(o): return tone(np.clip(o*1.012,0,255),0)
 def s2():
-    m=cv2.imread('/home/user/Testing/raah-content/raglan-carousel/slide2-photo.png'); z=np.zeros(m.shape[:2],np.uint8); f0=m.astype(np.float32); gr=(f0[...,1]>f0[...,2]+6)&(f0[...,1]>f0[...,0]+6); z[560:680,740:880]=(gr[560:680,740:880]*255).astype(np.uint8); z=cv2.dilate(z,np.ones((9,9),np.uint8)); m=cv2.inpaint(m,z,7,cv2.INPAINT_TELEA).astype(np.float32)
-    lu=m.mean(2); b=np.clip((m[...,0]-m[...,2]-6)/22,0,1)*np.clip((190-lu)/40,0,1); b[230:570,620:1060]=0; b=cv2.GaussianBlur(b,(0,0),1.2)[...,None]; m=m*(1-b)+(lu[...,None]*1.10*np.float32([1.205,.965,.80])+3)*b
-    o=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA); i=tone(np.clip(o*1.01,0,255),1); logo(ImageDraw.Draw(i),(248,248,248)); return i
+    m=photo2(); fg=cv2.resize(fgmask(m),(W,H),interpolation=cv2.INTER_AREA)[...,None]; i=grid(white(cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA)),fg,(186,),(1004,)); d=ImageDraw.Draw(i)
+    tx(d,'//FIT',F('Inter-Bold',38),(1036,1026),INK,-1,'r'); tx(d,'RAAH',F('Inter-Bold',56),(910,H-114),INK,12,'m'); return i
 def photo2():
     m=cv2.imread('/home/user/Testing/raah-content/raglan-carousel/slide2-photo.png'); z=np.zeros(m.shape[:2],np.uint8); f0=m.astype(np.float32); gr=(f0[...,1]>f0[...,2]+6)&(f0[...,1]>f0[...,0]+6); z[560:680,740:880]=(gr[560:680,740:880]*255).astype(np.uint8); z=cv2.dilate(z,np.ones((9,9),np.uint8)); m=cv2.inpaint(m,z,7,cv2.INPAINT_TELEA).astype(np.float32)
     lu=m.mean(2); b=np.clip((m[...,0]-m[...,2]-6)/22,0,1)*np.clip((190-lu)/40,0,1); b[230:570,620:1060]=0; b=cv2.GaussianBlur(b,(0,0),1.2)[...,None]; m=m*(1-b)+(lu[...,None]*1.10*np.float32([1.205,.965,.80])+3)*b
@@ -44,18 +49,18 @@ def s3():
         if S[q,4]>60: bgm[LL==q]=1
     keep=cv2.GaussianBlur((shoe|cube).astype(np.float32),(0,0),1.0); bn=cv2.GaussianBlur(body.astype(np.float32),(0,0),1.0)
     w=cv2.GaussianBlur(cv2.dilate(bgm,np.ones((7,7),np.uint8)).astype(np.float32),(0,0),1.0); w=(np.clip(w,0,1)*(1-keep)*(1-bn))[...,None]
-    c=c*(1-.05*keep[...,None])
+    c=c*(1-.02*keep[...,None])
     gs=np.zeros((H,W),np.float32); cv2.ellipse(gs,(262,1378),(112,16),-6,0,360,1,-1); cv2.ellipse(gs,(828,1394),(112,16),8,0,360,1,-1); cv2.ellipse(gs,(527,1124),(168,13),0,0,360,.8,-1); gs=cv2.GaussianBlur(gs,(0,0),13)[...,None]*(1-keep[...,None])
-    y,x=np.mgrid[0:H,0:W].astype(np.float32); wall=np.float32([176,197,211])*(1.06-.20*np.hypot((x-540)/900,(y-560)/1200))[...,None]
+    y,x=np.mgrid[0:H,0:W].astype(np.float32); wall=np.full((H,W,3),251,np.float32)
     P=Image.new('L',(W,H),0); d=ImageDraw.Draw(P); ft=F('Inter-Black',300); tw=sum(ft.getlength(t) for t in 'STONE')-4*13; tx(d,'STONE',ft,((W-tw)/2-2,28),255,-13); T=np.asarray(P).astype(np.float32)[...,None]/255
-    paint=wall*(1-T)+np.float32([92,70,54])*T; o=c*(1-w)+paint*np.clip(c/250.,0,1.02)*(1-.42*gs)*w; i=tone(o,0); d=ImageDraw.Draw(i)
+    paint=wall*(1-T)+np.float32([158,139,122])*T; o=c*(1-w)+paint*np.clip(c/250.,0,1.02)*(1-.10*gs)*w; i=tone(o,0); d=ImageDraw.Draw(i)
     tx(d,'//03',F('Inter-Bold',34),(52,H-92),INK,-1) if 0 else None; tx(d,'RAAH',F('Inter-Bold',50),(540,H-96),INK,11,'m'); return i
 def s4():       # colour block closer: giant wordmark behind the figure
     c=cv2.imread('cover-fixed.png').astype(np.float32); fg=fgmask(c); c=c[:,::-1]; fg=fg[:,::-1]; y,x=np.mgrid[0:H,0:W].astype(np.float32); sc=W/1500; ox,oy=-250,20
     M=np.float32([[sc,0,ox],[0,sc,oy]]); A=cv2.warpAffine(fg,M,(W,H),flags=cv2.INTER_AREA)[...,None]; q=cv2.warpAffine(c,M,(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
-    bg=np.float32([176,158,140])[None,None]*(1.10-.24*np.hypot((x-430)/900,(y-480)/1200))[...,None]; P2=Image.fromarray(np.clip(bg,0,255).astype(np.uint8)[...,::-1]); d=ImageDraw.Draw(P2); f=F('Inter-Black',356); w=sum(f.getlength(t) for t in 'RAAH')-3*14; tx(d,'RAAH',f,((W-w)/2-2,26),(243,240,232),-14)
-    b=np.asarray(P2)[...,::-1].astype(np.float32); sh=cv2.GaussianBlur(cv2.warpAffine(A[...,0],np.float32([[1,0,26],[0,1,34]]),(W,H)),(0,0),34)[...,None]; b=b*(1-.34*sh); o=b*(1-A)+np.clip(q,0,255)*A; i=tone(o,0); d=ImageDraw.Draw(i)
-    tx(d,'STONE',F('InterDisplay-Medium',44),(52,H-206),(248,248,246),-1); tx(d,'RAGLAN',F('Inter-BoldItalic',44),(52,H-156),(248,248,246),-1); tx(d,'//WINTER26',F('Inter-Bold',34),(52,H-92),(248,248,246),-1); return i
+    bg=np.full((H,W,3),250,np.float32); P2=Image.fromarray(np.clip(bg,0,255).astype(np.uint8)[...,::-1]); d=ImageDraw.Draw(P2); f=F('Inter-Black',356); w=sum(f.getlength(t) for t in 'RAAH')-3*14; tx(d,'RAAH',f,((W-w)/2-2,26),(122,139,158),-14)
+    b=np.asarray(P2)[...,::-1].astype(np.float32); sh=cv2.GaussianBlur(cv2.warpAffine(A[...,0],np.float32([[1,0,26],[0,1,34]]),(W,H)),(0,0),34)[...,None]; b=b*(1-.16*sh); o=b*(1-A)+np.clip(q,0,255)*A; i=tone(o,0); d=ImageDraw.Draw(i)
+    tx(d,'STONE',F('InterDisplay-Medium',44),(52,H-206),INK,-1); tx(d,'RAGLAN',F('Inter-BoldItalic',44),(52,H-156),INK,-1); tx(d,'//WINTER26',F('Inter-Bold',34),(52,H-92),INK,-1); return i
 I=[s1(),s2(),s3(),s4()]
 for k,i in enumerate(I,1): i.save(f'{OUT}RAAH_raglan_{k}.png')
 z=Image.new('RGB',(4*520,694),'#888')
