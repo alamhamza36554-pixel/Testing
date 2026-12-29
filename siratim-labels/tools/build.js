@@ -1,13 +1,10 @@
 // Builds print PDFs (vector, with bleed), 2x PNG previews and a client options sheet.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const dir = path.resolve(__dirname, '../team-saj');
-const opts = [
- ['option-1-minimal-luxury','Option 1 — Minimal Luxury','Ivory · Navy · Gold · Hotels, corporate, premium gifting'],
- ['option-2-bold-modern','Option 2 — Bold Modern','Cobalt · Aqua · White · Youthful, retail shelves, gyms'],
- ['option-3-royal-crest','Option 3 — Royal Crest','Deep Teal · Gold · Cream · Weddings, events, banquets'],
- ['option-4-fresh-nature','Option 4 — Fresh Nature','White · Forest Green · Sky · Clean, healthy, everyday'],
-];
+// Usage: node build.js <config.json>  (dir, file, title, subtitle, options:[[slug,title,sub],...])
+const conf = JSON.parse(fs.readFileSync(process.argv[2] || path.join(__dirname, 'team-saj.json'), 'utf8'));
+const dir = path.resolve(__dirname, conf.dir);
+const opts = conf.options;
 (async () => {
   const b = await chromium.launch();
   for (const d of ['print-pdf','png']) fs.mkdirSync(`${dir}/${d}`, { recursive: true });
@@ -39,14 +36,14 @@ const opts = [
    .lbl svg{display:block;box-shadow:0 2px 8px rgba(0,0,0,.18)} .opt p{font-size:9px;color:#666;margin:1.6mm 0 0}
    footer{margin-top:auto;border-top:1px solid #bbb;padding-top:3mm;display:flex;justify-content:space-between;font-size:8.5px;color:#666}
   </style></head><body><div class="page">
-   <header><div><h1>TEAM SAJ — 500ML LABEL CONCEPTS</h1><p>Four different directions. Choose one, and we will refine the logo, colours and text.</p></div>
+   <header><div><h1>${conf.title}</h1><p>${conf.subtitle}</p></div>
    <div class="brand">From <b>SIRATIM</b></div></header>
    ${cards}
-   <footer><span>Processed &amp; Packed by Siratim · 0339-0101119</span><span>Logo concepts included · QR, phone, website &amp; social are DEMO placeholders.</span></footer>
+   <footer><span>Processed &amp; Packed by Siratim · 0339-0101119</span><span>${conf.footnote}</span></footer>
   </div></body></html>`);
   await p.evaluate(() => document.fonts.ready);
-  await p.pdf({ path: `${dir}/TeamSaj_500ml_Label_Concepts_Siratim.pdf`, format: 'A4', printBackground: true });
+  await p.pdf({ path: `${dir}/${conf.file}.pdf`, format: 'A4', printBackground: true });
   await p.setViewportSize({ width: 794, height: 1123 });
-  await p.screenshot({ path: `${dir}/TeamSaj_500ml_Label_Concepts_Siratim.png`, fullPage: true });
+  await p.screenshot({ path: `${dir}/${conf.file}.png`, fullPage: true });
   await b.close();
 })();
