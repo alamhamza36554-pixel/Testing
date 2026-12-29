@@ -2,22 +2,27 @@
  "dir": "../team-saj-charity",
  "file": "TeamSaj_Charity_500ml_Labels_Siratim",
  "title": "TEAM SAJ CHARITY FOUNDATION — 500ML LABELS",
- "subtitle": "Three directions built around your logo. Choose one, and we will refine colours and text.",
+ "subtitle": "Four different layouts built around your logo. Choose one, and we will refine colours and text.",
  "options": [
   [
-   "option-1-teal-signature",
-   "Option 1 — Teal Signature",
-   "Matches your shirt and logo colours · bold and recognisable"
+   "option-1-double-logo",
+   "Option 1 — Double Logo",
+   "Logo on both sides so it shows from any angle · info card in the middle"
   ],
   [
-   "option-2-clean-white",
-   "Option 2 — Clean White",
-   "White centre, teal sides with soft hearts · clean and premium"
+   "option-2-classic-three-panel",
+   "Option 2 — Classic Three Panel",
+   "QR left, logo centre, tagline right · white centre with teal heart sides"
   ],
   [
-   "option-3-navy-premium",
-   "Option 3 — Navy Premium",
-   "Deep navy, logo on a teal medallion · stands out at events"
+   "option-3-horizontal-lockup",
+   "Option 3 — Horizontal Lockup",
+   "Hearts-and-hands mark beside a big TEAM SAJ · details in a bottom strip"
+  ],
+  [
+   "option-4-diagonal-split",
+   "Option 4 — Diagonal Split",
+   "Teal and navy diagonal · logo off-centre, all details grouped on the right"
   ]
  ],
  "footnote": "Logo redrawn from your shirt · QR, phone, website &amp; social are DEMO placeholders."

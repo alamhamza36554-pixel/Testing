@@ -70,7 +70,16 @@ def socials(cx, cy, color):
     return g
 
 
-def minerals_block(cx, top, head_color, text_color, packed_color):
+def minerals_block(cx, top, head_color, text_color, packed_color, split=False):
+    if split:  # packed-by on two shorter lines, for narrow panels
+        return f"""
+  <g id="mineral-panel">
+    <text x="{cx}" y="{top}" text-anchor="middle" font-family="Oswald" font-weight="500" font-size="8.5" letter-spacing="1.6" fill="{head_color}">MINERAL CONTENT</text>
+    <text x="{cx}" y="{top+12}" text-anchor="middle" font-family="Montserrat" font-weight="500" font-size="7.2" fill="{text_color}">{MINERAL_1}</text>
+    <text x="{cx}" y="{top+22}" text-anchor="middle" font-family="Montserrat" font-weight="500" font-size="7.2" fill="{text_color}">{MINERAL_2}</text>
+    <text x="{cx}" y="{top+38}" text-anchor="middle" font-family="Montserrat" font-weight="500" font-size="6.8" fill="{packed_color}">Processed &amp; Packed by <tspan font-weight="800" letter-spacing="0.8">SIRATIM</tspan></text>
+    <text x="{cx}" y="{top+48}" text-anchor="middle" font-family="Montserrat" font-weight="500" font-size="6.8" fill="{packed_color}">0339-0101119</text>
+  </g>"""
     return f"""
   <g id="mineral-panel">
     <text x="{cx}" y="{top}" text-anchor="middle" font-family="Oswald" font-weight="500" font-size="8.5" letter-spacing="1.6" fill="{head_color}">MINERAL CONTENT</text>
