@@ -12,18 +12,18 @@ S=[(3,'k',8.55,.5,(.31,.30,.52)),
    (1,'c',33.25,1,(.10,.455,.545)),
    (3,'k',4.55,.5,(.0,.0,1.0)),
    (2,'c',26.35,1,(.13,.36,.60)),
-   (1,'g',13.98,.80,(.30,.42,.57)),
+   (1,'g',13.98,.834,(.30,.42,.57)),
    (1,'c',4.36,1,(.24,.40,.60)),
-   (2,'g',1.99,.24,(.0,.09,.62)),
+   (1,'g',1.97,.30,(.0,.09,.62)),
    (1,'c',41.2,1,(.12,.50,.50)),
    (3,'k',10.75,.5,(.37,.31,.46)),
-   (2,'c',12.95,1,(.05,.36,.62)),
+   (3,'c',12.95,1,(.05,.36,.62)),
    (6,'k',12.35,.5,(.0,.0,1.0))]
 T0=np.cumsum([0]+[s[0]*B for s in S]); N=int(T0[-1])
 def read(s,t,n,sp,box):
     f,w,h,fr=SRC[s]; l,tp,hh=box; ch=int(h*hh)//2*2; cw=min(int(ch*9/16)//2*2,w); ch=min(ch,int(cw*16/9)//2*2); x=min(int(l*w),w-cw)//2*2; y=min(int(tp*h),h-ch)//2*2
     slow=f',minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if fr*sp<FPS*.95 else f',fps={FPS}'
-    p=subprocess.run(['ffmpeg','-loglevel','error','-threads','2','-ss',str(max(t-.12,0)),'-i',f+'.mp4','-t',str(n/FPS*sp+.5),'-vf',f'crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setpts=(PTS-STARTPTS)/{sp}{slow}','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE,check=True).stdout
+    p=subprocess.run(['ffmpeg','-loglevel','error','-threads','2','-ss',str(max(t-.12,0)),'-i',f+'.mp4','-t',str(n/FPS+.6/sp),'-vf',f'crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setpts=(PTS-STARTPTS)/{sp}{slow}','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE,check=True).stdout
     F=np.frombuffer(p,np.uint8).reshape(-1,H,W,3); k=int(round(min(t,.12)/sp*FPS)); return [F[min(k+i,len(F)-1)] for i in range(n)]
 def grade(f,s):
     f=f.astype(np.float32)/255; l=(f@np.float32([.11,.59,.30]))[...,None]; b,g,r=f[...,0:1],f[...,1:2],f[...,2:3]
